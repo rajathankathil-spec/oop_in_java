@@ -1,0 +1,2 @@
+
+public class Main { public static void main(String[] args) { System.out.println(args.length); int sum = 0; for (String a : args) sum += Integer.parseInt(a); System.out.println("Average = " + (sum / args.length)); System.out.println(args[0] + args[1]); } }
