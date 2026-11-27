@@ -36,7 +36,11 @@ for (const f of [...walk('src'), 'index.html']) for (const m of fs.readFileSync(
 fs.writeFileSync(path.join(out, 'app.css'), compiler.build([...cands]));
 
 // 4. static files
-fs.copyFileSync('index.html', path.join(out, 'index.html'));
+// 4b. production base path (the site is served at /courses/oop/); BASE='' or --dev keeps it relative
+const BASE = process.env.BASE ?? '/courses/oop/';
+let html = fs.readFileSync('index.html', 'utf8');
+if (!dev && BASE) html = html.replace('<head>', `<head>\n    <base href="${BASE}" />`);
+fs.writeFileSync(path.join(out, 'index.html'), html);
 for (const f of fs.readdirSync('public')) fs.copyFileSync(path.join('public', f), path.join(out, f));
 const kb = f => (fs.statSync(path.join(out, f)).size / 1024).toFixed(0) + ' KB';
 console.log(`built ${out}/: app.js ${kb('app.js')}, app.css ${kb('app.css')}`);

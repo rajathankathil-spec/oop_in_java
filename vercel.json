@@ -1,0 +1,7 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "installCommand": "npm install",
+  "rewrites": [{ "source": "/courses/oop/:path*", "destination": "/:path*" }],
+  "redirects": [{ "source": "/", "destination": "/courses/oop/", "permanent": false }]
+}
