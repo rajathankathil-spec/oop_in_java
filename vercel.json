@@ -1,9 +1,5 @@
 {
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
-  "installCommand": "npm install",
-  "redirects": [
-    { "source": "/", "destination": "/courses/oop/", "permanent": false },
-    { "source": "/courses/oop", "destination": "/courses/oop/", "permanent": false }
+  "rewrites": [
+    { "source": "/courses/atp/:path*", "destination": "/:path*" }
   ]
 }

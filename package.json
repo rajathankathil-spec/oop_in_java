@@ -1,24 +1,30 @@
 {
-  "name": "saclearn-oop-java",
+  "name": "atp-studio",
   "private": true,
   "version": "1.0.0",
-  "description": "SAC LEARN – Object-Oriented Programming (Java), KTU PBCST304",
   "type": "module",
+  "description": "Interactive student-assist web app for KTU UCEST105 Algorithmic Thinking with Python",
   "scripts": {
-    "build": "node build.mjs",
-    "dev": "node build.mjs --dev && npx serve dist",
-    "test": "node tests/run.mjs tests/progs && node tests/check-content.mjs && node tests/check-quiz.mjs"
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "react-icons": "^5.5.0"
+    "@monaco-editor/react": "^4.7.0",
+    "@vercel/analytics": "^2.0.1",
+    "framer-motion": "^12.23.0",
+    "lucide-react": "^0.525.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0",
-    "tailwindcss": "^4.1.0",
-    "typescript": "^5.9.0",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0"
+    "@tailwindcss/vite": "^4.1.11",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.6.0",
+    "tailwindcss": "^4.1.11",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5"
   }
 }
