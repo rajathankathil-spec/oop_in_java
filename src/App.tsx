@@ -41,7 +41,7 @@ function Header({ route }: { route: string }) {
           <img src="ksucet-light.png" alt="KSU CET" className="h-7 sm:h-8 w-auto dark:hidden" />
           <img src="ksucet-dark.png" alt="KSU CET" className="h-7 sm:h-8 w-auto hidden dark:block" />
           <span className="w-px h-7 bg-line" aria-hidden />
-          <img src="logo.png" alt="" className="h-8 sm:h-9 w-auto" />
+          <span className="rounded-lg px-1.5 py-1 flex items-center" style={{ background: '#08122b' }}><img src="logo-dark.png" alt="" className="h-7 sm:h-8 w-auto" /></span>
           <span className="leading-tight min-w-0 hidden min-[420px]:block">
             <span className="block font-semibold text-fg text-[0.9rem] whitespace-nowrap">SAC LEARN</span>
             <span className="hidden 2xl:block text-[11px] text-muted">An interactive learning platform</span>
