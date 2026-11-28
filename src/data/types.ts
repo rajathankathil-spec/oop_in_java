@@ -16,5 +16,6 @@ export type Module = { n: number; title: string; short: string; blurb: string; t
 export type Flashcard = { id: string; m: number; topic: string; q: string; a: string };
 export type QuizQ = { id: string; m: number; topic: string; kind: 'mcq' | 'output'; q: string; code?: string; options: string[]; answer: number; explain: string };
 export type Slide = { title: string; points: string[]; code?: string; diagram?: string };
-export type PyqCluster = { id: string; m: number; topic: string; title: string; tip: string; questions: { q: string; marks?: number }[] };
+export type PyqCluster = { id: string; m: number; topic: string; title: string; tip: string; questions: PyqQ[] };
+export type PyqQ = { q: string; marks?: number; paper?: string; no?: string; co?: string; k?: string; code?: string; key?: string };
 export type TraceDemo = { id: string; title: string; topic: string; desc: string; code: string; input?: string; captions?: Record<number, string> };

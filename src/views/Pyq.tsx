@@ -3,7 +3,8 @@ import { PYQ, PYQ_SOURCE } from '../data/pyq';
 import { MODULES, ALL_TOPICS } from '../data/modules';
 import { go } from '../lib/store';
 import Answer from '../components/Answer';
-import { patternAnswer, questionAnswer } from '../data/pyqAnswers';
+import { patternAnswer, questionAnswer, paperAnswer } from '../data/pyqAnswers';
+import { PAPERS, PAPER_QS } from '../data/papers';
 import type { PyqCluster } from '../data/types';
 import { Chip } from '../components/ui';
 import { ChartColumn, ListChecks, Search, Target, Repeat, BookOpen, ChevronDown, Layers } from '../components/Icon';
@@ -48,6 +49,7 @@ function mapTopics(text: string) {
 }
 
 
+const paperOf = (id: string) => PAPERS.find(p => p.id === id);
 const clustersOf = (topicId: string) => PYQ.filter(p => p.topic === topicId);
 const STATS = (topicId: string) => { const cl = clustersOf(topicId); const qs = cl.flatMap(c => c.questions); return { patterns: cl.length, questions: qs.length, marks: qs.reduce((s, q) => s + (q.marks || 0), 0) }; };
 
@@ -70,12 +72,16 @@ function Pattern({ c, n, open: forced }: { c: PyqCluster; n?: number; open?: boo
       <div className="label mt-4 mb-1.5">How it is asked</div>
       <ol className="divide-y divide-line border-y border-line">
         {c.questions.map((x, i) => {
-          const a = questionAnswer(c.id, i);
+          const a = x.paper ? paperAnswer(x.key) : questionAnswer(c.id, i);
           return (
             <li key={i} className="py-2.5">
               <div className="flex items-start gap-3">
                 <span className="text-xs text-subtle tabular-nums w-5 pt-[3px] shrink-0">{i + 1}</span>
-                <div className="flex-1 min-w-0 text-[0.93rem] text-fg leading-snug">{x.q}</div>
+                <div className="flex-1 min-w-0 text-[0.93rem] text-fg leading-snug">
+                  {x.paper && <div className="flex flex-wrap items-center gap-1.5 mb-1"><span className="text-[0.7rem] font-medium px-1.5 py-0.5 rounded-md bg-accent-soft text-accent-strong">{paperOf(x.paper)?.short} · Q{x.no}</span>{x.co && <span className="text-[0.7rem] text-subtle">{x.co}{x.k ? ' · ' + x.k : ''}</span>}</div>}
+                  {x.q}
+                  {x.code && <pre className="mt-2 text-[0.8rem] leading-relaxed rounded-lg border border-line p-3 overflow-x-auto" style={{ background: 'var(--code-bg)' }}><code>{x.code}</code></pre>}
+                </div>
                 {x.marks ? <span className="text-xs font-mono text-muted shrink-0 pt-[3px] tabular-nums">{x.marks} marks</span> : null}
                 {a && <button className="text-xs font-medium text-accent hover:underline underline-offset-4 shrink-0 pt-[3px]" onClick={() => setOwn({ ...own, [i]: !own[i] })} aria-expanded={!!own[i]}>{own[i] ? 'Hide answer' : 'Answer'}</button>}
               </div>
@@ -209,8 +215,90 @@ function Analysis() {
           ))}
         </div>
       </section>
+      <PaperTrend />
       <p className="text-xs text-subtle">Source: {PYQ_SOURCE}</p>
     </div>
+  );
+}
+
+
+function ByPaper() {
+  const [pid, setPid] = useState(PAPERS[0].id);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const paper = PAPERS.find(p => p.id === pid)!;
+  const qs = PAPER_QS.filter(q => q.paper === pid);
+  const total = qs.reduce((s, q) => s + q.marks, 0);
+  const mods = [1, 2, 3, 4].map(n => ({ n, qs: qs.filter(q => q.module === n) }));
+  return (
+    <div>
+      <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-5">
+        {PAPERS.map(p => <button key={p.id} className={`tab shrink-0 ${pid === p.id ? 'tab-active' : ''}`} onClick={() => setPid(p.id)}>{p.short}</button>)}
+      </div>
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-2 mb-5">
+        <div className="min-w-0 flex-1">
+          <div className="label">{paper.kind === 'university' ? 'University exam' : paper.kind === 'model' ? 'Model paper' : 'Internal exam'} · {paper.date}</div>
+          <h2 className="text-2xl font-semibold tracking-tight text-fg leading-tight">{paper.title}</h2>
+          <p className="text-sm text-muted mt-1.5">{paper.by}</p>
+        </div>
+        <div className="text-sm text-muted tabular-nums text-right">{paper.maxMarks} marks · {paper.duration}<br />{qs.length} questions listed</div>
+      </div>
+      {paper.note && <p className="text-xs text-subtle mb-4">{paper.note}</p>}
+      <div className="grid sm:grid-cols-4 gap-2 mb-6">
+        {mods.map(m => { const mk = m.qs.reduce((s, q) => s + q.marks, 0); return (
+          <div key={m.n} className="rounded-xl border border-line p-3"><div className="label">Module {m.n}</div><div className="text-xl font-semibold tabular-nums text-fg">{mk}<span className="text-xs text-muted font-normal"> marks listed</span></div></div>
+        ); })}
+      </div>
+      <div className="space-y-6 max-w-[920px]">
+        {(['A', 'B'] as const).map(part => {
+          const list = qs.filter(q => q.part === part);
+          if (!list.length) return null;
+          return (
+            <section key={part}>
+              <h3 className="font-semibold text-fg mb-2">Part {part}<span className="text-sm text-muted font-normal ml-2">{part === 'A' ? 'short answer' : 'long answer'} · {list.reduce((s, q) => s + q.marks, 0)} marks listed</span></h3>
+              <ol className="card divide-y divide-line">
+                {list.map(q => {
+                  const a = paperAnswer(q.key) || patternAnswer(q.pattern);
+                  const id = q.paper + q.no; const topic = ALL_TOPICS.find(t => t.id === q.topic);
+                  return (
+                    <li key={id} className="p-4">
+                      <div className="flex items-start gap-3">
+                        <span className="text-sm font-semibold text-fg tabular-nums w-9 shrink-0">Q{q.no}</span>
+                        <div className="flex-1 min-w-0 text-[0.93rem] text-fg leading-snug">
+                          {q.text}
+                          {q.code && <pre className="mt-2 text-[0.8rem] leading-relaxed rounded-lg border border-line p-3 overflow-x-auto" style={{ background: 'var(--code-bg)' }}><code>{q.code}</code></pre>}
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-xs text-muted">
+                            <span>Module {q.module}</span>
+                            {q.co && <span>{q.co}{q.k ? ' · ' + q.k : ''}</span>}
+                            {topic && <button className="text-accent hover:underline underline-offset-4" onClick={() => go('pyq-' + topic.id)}>{topic.title}</button>}
+                          </div>
+                        </div>
+                        <span className="text-xs font-mono text-muted tabular-nums shrink-0 pt-[3px]">{q.marks} marks</span>
+                      </div>
+                      {a && <div className="mt-2 ml-12"><Toggle open={!!open[id]} onClick={() => setOpen({ ...open, [id]: !open[id] })}>{open[id] ? 'Hide answer' : 'Answer'}</Toggle></div>}
+                      {a && open[id] && <div className="mt-3 ml-12 pl-4 border-l-2 border-accent fade-up"><Answer src={a} /></div>}
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function PaperTrend() {
+  const rows = PAPERS.map(p => ({ p, m: [1, 2, 3, 4].map(n => PAPER_QS.filter(q => q.paper === p.id && q.module === n).reduce((s, q) => s + q.marks, 0)) }));
+  return (
+    <section className="card p-5">
+      <h2 className="font-semibold text-fg">Marks by module in each paper</h2>
+      <p className="text-sm text-muted mb-3">Marks of every question listed in the paper, so a paper that offers a choice adds up to more than {PAPERS[0].maxMarks}.</p>
+      <div className="overflow-x-auto"><table className="w-full text-sm tabular-nums">
+        <thead><tr className="text-left text-muted"><th className="py-1.5 pr-3 font-medium">Paper</th>{[1, 2, 3, 4].map(n => <th key={n} className="py-1.5 px-2 font-medium text-right">M{n}</th>)}</tr></thead>
+        <tbody>{rows.map(r => <tr key={r.p.id} className="border-t border-line"><td className="py-1.5 pr-3 text-fg whitespace-nowrap">{r.p.short}</td>{r.m.map((v, i) => <td key={i} className="py-1.5 px-2 text-right text-muted">{v}</td>)}</tr>)}</tbody>
+      </table></div>
+    </section>
   );
 }
 
@@ -241,7 +329,7 @@ const FIRST = byTopic.find(x => x.count > 0)!.t.id;
 
 export default function Pyq({ route = 'pyq' }: { route?: string }) {
   const rest = route.startsWith('pyq-') ? route.slice(4) : '';
-  const tab: 'topic' | 'analysis' | 'all' = rest === 'analysis' ? 'analysis' : rest === 'all' ? 'all' : 'topic';
+  const tab: 'topic' | 'papers' | 'analysis' | 'all' = rest === 'analysis' ? 'analysis' : rest === 'all' ? 'all' : rest === 'papers' ? 'papers' : 'topic';
   const topicId = ALL_TOPICS.some(t => t.id === rest) ? rest : FIRST;
   useEffect(() => { if (tab === 'topic' && rest && !ALL_TOPICS.some(t => t.id === rest)) location.replace('#pyq'); }, [route]);
   useEffect(() => { if (tab === 'topic') window.scrollTo({ top: 0 }); }, [topicId]);
@@ -251,16 +339,16 @@ export default function Pyq({ route = 'pyq' }: { route?: string }) {
         <div className="max-w-2xl">
           <div className="label">Previous year questions</div>
           <h1 className="text-3xl font-semibold tracking-tight text-fg">PYQ Analyzer</h1>
-          <p className="text-muted mt-2">Every question from the PBCST304 question banks, grouped by topic with a model answer for each pattern, so you can see how a topic is asked and how to answer it.</p>
+          <p className="text-muted mt-2">Every question from the PBCST304 question banks, the KTU model paper, the November 2025 semester exam and four internal exams. Browse by topic or by paper, and open the model answer for each.</p>
         </div>
         <span className="ml-auto text-sm text-muted tabular-nums">{PYQ.length} patterns · {TOTAL} questions</span>
       </div>
       <div className="flex gap-1 mb-7 border-b border-line" role="tablist">
-        {([['topic', 'Topic-wise', Layers, 'pyq'], ['analysis', 'Analysis', ChartColumn, 'pyq-analysis'], ['all', 'All questions', ListChecks, 'pyq-all']] as const).map(([k, l, I, h]) => (
+        {([['topic', 'Topic-wise', Layers, 'pyq'], ['papers', 'By paper', BookOpen, 'pyq-papers'], ['analysis', 'Analysis', ChartColumn, 'pyq-analysis'], ['all', 'All questions', ListChecks, 'pyq-all']] as const).map(([k, l, I, h]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={`tab-line ${tab === k ? 'tab-line-active' : ''}`} onClick={() => go(h)}><I size={16} />{l}</button>
         ))}
       </div>
-      {tab === 'topic' ? <TopicWise topicId={topicId} /> : tab === 'analysis' ? <Analysis /> : <AllQuestions />}
+      {tab === 'topic' ? <TopicWise topicId={topicId} /> : tab === 'papers' ? <ByPaper /> : tab === 'analysis' ? <Analysis /> : <AllQuestions />}
     </div>
   );
 }

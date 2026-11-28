@@ -1,5 +1,6 @@
 export const CONTACT = {
   instagramKsuCet: 'https://www.instagram.com/ksu.cet/',
+  instagramKsuCse: 'https://www.instagram.com/cse.ksu.cet/',
   instagramSacCet: 'https://www.instagram.com/studentassistcell_cet/',
   sacWebsite: 'https://sac.ksucet.in/',
   youtube: '',

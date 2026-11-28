@@ -1,6 +1,6 @@
 // Compiles every complete Java program found in the PYQ model answers with the real javac.
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { execFileSync } from 'child_process';
-const md = ['1', '2'].map(n => fs.readFileSync(`src/data/pyq-answers-${n}.md`, 'utf8')).join('\n');
+const md = ['1', '2', '3'].map(n => fs.readFileSync(`src/data/pyq-answers-${n}.md`, 'utf8')).join('\n');
 const parts = md.split(/^@@ (.+)$/m); const answers = [];
 for (let i = 1; i < parts.length; i += 2) answers.push([parts[i], parts[i + 1]]);
 let ok = 0, bad = 0, skipped = 0;

@@ -1,10 +1,11 @@
 import type { PyqCluster } from './types';
+import { PAPER_QS } from './papers';
 
 // Question banks printed at the end of each module in the course notes.
 // Variants of the same question are grouped so repeats are easy to see.
-export const PYQ_SOURCE = 'Module-wise question banks in the PBCST304 course notes (short-answer and essay questions, marks as printed).';
+export const PYQ_SOURCE = 'Module-wise question banks in the PBCST304 course notes, plus the KTU model paper, the November 2025 semester exam and four internal exams (series 1 and 2) from College of Engineering Trivandrum. Marks, CO and K level as printed.';
 
-export const PYQ: PyqCluster[] = [
+const BASE: PyqCluster[] = [
   // ---------------- Module 1
   { id: 'p1', m: 1, topic: 'java-intro', title: 'Platform independence & bytecode', tip: 'Draw source → javac → bytecode → JVM (Windows / Linux / Mac). Say "Write Once, Run Anywhere".', questions: [
     { q: 'How is platform independence achieved in Java?' }, { q: 'Why is Java said to be platform independent?' }, { q: 'Outline the reasons why Java programs are known as "Write Once and Run Anywhere".' },
@@ -135,4 +136,16 @@ export const PYQ: PyqCluster[] = [
     { q: 'Write a Java program using JDBC API to verify the login credentials of a user.' }, { q: 'Develop a GUI using JDBC to check the login credentials of a user.' }, { q: 'Write a Java program which inserts a set of values into a database table "student".', marks: 6 },
     { q: 'Store marks of students in three subjects in a database: create the table and find the student who topped the class.' }, { q: 'Write a Java program to create a table in a database and store the details of students using JDBC.', marks: 5 },
   ] },
+  // ---------------- Patterns that appear in the supplied papers
+  { id: 'p29', m: 1, topic: 'data-types', title: 'Operators: shift, bitwise and arithmetic', tip: 'Write the 32-bit pattern first, then apply the shift. >> keeps the sign, >>> fills zeros.', questions: [] },
+  { id: 'p30', m: 4, topic: 'solid', title: 'SOLID principles and dependency inversion', tip: 'Name the five principles with one line each, then tie one to a small before-and-after example.', questions: [] },
+  { id: 'p31', m: 3, topic: 'patterns', title: 'Design patterns: Adapter and Singleton', tip: 'Show the class diagram in words, then the code: Adapter wraps, Singleton hides the constructor.', questions: [] },
+  { id: 'p32', m: 1, topic: 'functions', title: 'Command-line arguments and recursion programs', tip: 'Check args.length first, parse with Integer.parseInt, then write the recursive method.', questions: [] },
+  { id: 'p33', m: 1, topic: 'data-types', title: 'Type casting, autoboxing and unboxing', tip: 'Casting changes a primitive type; boxing converts between a primitive and its wrapper class.', questions: [] },
 ];
+
+// Paper questions are added to the pattern they belong to, after the bank questions.
+export const PYQ: PyqCluster[] = BASE.map(c => ({
+  ...c,
+  questions: [...c.questions, ...PAPER_QS.filter(x => x.pattern === c.id).map(x => ({ q: x.text, marks: x.marks, paper: x.paper, no: x.no, co: x.co, k: x.k, code: x.code, key: x.key }))],
+}));

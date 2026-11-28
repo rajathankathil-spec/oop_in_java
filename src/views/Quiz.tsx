@@ -7,6 +7,7 @@ import { Md } from '../lib/md';
 import { usePersist, openInCompiler } from '../lib/store';
 import { CircleCheck, CircleX, Flame, Trophy, RotateCcw, ArrowRight, Play, Shuffle } from '../components/Icon';
 import { SectionTitle } from '../components/ui';
+import MockPaper from './MockPaper';
 
 export function QuizCard({ q, n, total, onAnswer, picked: pickedProp }: { q: QuizQ; n: number; total: number; onAnswer?: (ok: boolean, idx: number) => void; picked?: number | null }) {
   const [own, setOwn] = useState<number | null>(null);
@@ -46,6 +47,22 @@ export function QuizCard({ q, n, total, onAnswer, picked: pickedProp }: { q: Qui
 }
 
 export default function Quiz() {
+  const [mode, setMode] = usePersist<'quiz' | 'mock'>('quiz-mode', 'quiz');
+  if (mode === 'mock') return (
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+      <SectionTitle eyebrow="Exam practice" title="Quiz" />
+      <ModeTabs mode={mode} setMode={setMode} />
+      <MockPaper />
+    </div>
+  );
+  return <QuizPractice mode={mode} setMode={setMode} />;
+}
+
+function ModeTabs({ mode, setMode }: { mode: 'quiz' | 'mock'; setMode: (m: 'quiz' | 'mock') => void }) {
+  return <div className="flex gap-1 mb-5 border-b border-line" role="tablist">{([['quiz', 'Practice quiz'], ['mock', 'Mock paper']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={mode === k} className={`tab-line ${mode === k ? 'tab-line-active' : ''}`} onClick={() => setMode(k)}>{l}</button>)}</div>;
+}
+
+function QuizPractice({ mode, setMode }: { mode: 'quiz' | 'mock'; setMode: (m: 'quiz' | 'mock') => void }) {
   const [mod, setMod] = useState(0);
   const [seed, setSeed] = useState(0);
   const list = useMemo(() => { const l = QUIZ.filter(q => !mod || q.m === mod); return seed ? l.slice().sort(() => Math.random() - 0.5) : l; }, [mod, seed]);
@@ -60,6 +77,7 @@ export default function Quiz() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
       <SectionTitle eyebrow="Active recall" title="Quiz" right={<div className="flex items-center gap-3 text-sm"><span className="flex items-center gap-1 text-warn"><Flame size={16} />{streak}</span><span className="flex items-center gap-1 text-muted"><Trophy size={15} />best {best}</span></div>} />
+      <ModeTabs mode={mode} setMode={setMode} />
       <div className="flex flex-wrap gap-2 mb-5">
         <div className="flex gap-1 overflow-x-auto no-scrollbar">{[0, ...MODULES.map(m => m.n)].map(n => <button key={n} className={`tab ${mod === n ? 'tab-active' : ''}`} onClick={() => reset(n)}>{n ? 'Module ' + n : 'All'}</button>)}</div>
         <button className="btn btn-sm ml-auto" onClick={() => reset(mod, seed + 1)}><Shuffle size={14} />Shuffle</button>
