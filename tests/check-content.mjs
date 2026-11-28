@@ -15,7 +15,7 @@ for (const p of progs) {
   const args = p.args ? p.args.trim().split(/\s+/) : [];
   let jout = '', jerr = '', cerr = '';
   try { execFileSync('javac', ['-nowarn', '-d', dir, path.join(dir, 'Main.java')], { stdio: 'pipe' }); }
-  catch (e) { cerr = e.stderr.toString(); }
+  catch (e) { cerr = e.stderr?.toString() ?? e.message; }
   if (!cerr) { try { jout = execFileSync('java', ['-cp', dir, 'Main', ...args], { input: p.input, stdio: 'pipe', timeout: 10000 }).toString(); } catch (e) { jout = e.stdout?.toString() ?? ''; jerr = clean(e.stderr?.toString() ?? ''); } }
   const r = runJava(p.code, { input: p.input, args });
   const ours = r.out.filter(s => s.k === 'out').map(s => s.s).join('');

@@ -12,7 +12,7 @@ for (const f of files) {
   // real java
   const dir = fs.mkdtempSync('/tmp/jt-'); fs.writeFileSync(path.join(dir, 'Main.java'), src);
   let expected = '', expErr = false;
-  try { execFileSync('javac', ['-nowarn', '-d', dir, path.join(dir, 'Main.java')], { stdio: 'pipe' }); } catch (e) { expErr = true; expected = 'COMPILE ERROR: ' + (e.stderr.toString().split('\n')[0].replace(/^.*Main\.java:/, '')); }
+  try { execFileSync('javac', ['-nowarn', '-d', dir, path.join(dir, 'Main.java')], { stdio: 'pipe' }); } catch (e) { expErr = true; expected = 'COMPILE ERROR: ' + ((e.stderr?.toString() ?? e.message).split('\n')[0].replace(/^.*Main\.java:/, '')); }
   let expStdout = '', expStderr = '';
   if (!expErr) {
     const mainClass = (src.match(/public\s+class\s+(\w+)/) || src.match(/class\s+(\w+)[^{]*\{[^]*?static\s+void\s+main/) || [, 'Main'])[1];

@@ -430,7 +430,7 @@ class Interp {
     if (t.dims > 0) return v;
     const n = WRAP[t.name] && !isNum(v) ? t.name : t.name;
     switch (n) {
-      case 'int': return Math.trunc(num(v)) | 0 === 0 ? toInt(v) : toInt(v);
+      case 'int': return toInt(v);
       case 'short': return (toInt(v) << 16) >> 16;
       case 'byte': return (toInt(v) << 24) >> 24;
       case 'char': return new Chr(toInt(v) & 0xffff);
