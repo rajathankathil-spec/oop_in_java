@@ -1,200 +1,393 @@
-/* ------------------------------------------------------------------
- * NEW practice questions for KTU S1 students (UCEST105).
- *
- * These are NOT past-paper questions and are never counted in the PYQ
- * frequency analysis. Each one is modelled on a pattern that recurs in
- * the real papers (see `pattern`). Every code snippet and every number
- * in an answer was executed / checked in Python.
- * ------------------------------------------------------------------ */
-import type { ModuleId } from './types'
+import type { Flashcard, QuizQ } from './types';
 
-export interface PracticeQ {
-  id: string
-  module: ModuleId
-  topicId: string
-  part: 'A' | 'B'
-  marks: number
-  text: string
-  /** which recurring exam pattern this practises */
-  pattern: string
-  /** model answer, one line per bullet / step */
-  answer: string[]
-  /** verified Python (omit when the answer is conceptual) */
-  code?: string
+const fc = (m: number, topic: string, list: [string, string][]): Flashcard[] => list.map(([q, a], i) => ({ id: `${topic}-${i}`, m, topic, q, a }));
+
+export const FLASHCARDS: Flashcard[] = [
+  ...fc(1, 'java-intro', [
+    ['What is bytecode?', 'The platform-neutral instruction set produced by javac (.class files) and executed by the JVM.'],
+    ['How does Java achieve platform independence?', 'javac produces bytecode, and every platform has its own JVM that runs the same bytecode — Write Once, Run Anywhere.'],
+    ['JDK vs JRE vs JVM', 'JDK = JRE + development tools (javac, jdb, javadoc). JRE = JVM + class libraries. JVM = runs bytecode.'],
+    ['Why is main public static void?', 'public: the JVM calls it from outside; static: no object needed; void: returns nothing.'],
+    ['What does the JIT compiler do?', 'Compiles frequently executed bytecode into native machine code at run time to speed it up.'],
+    ['Name the JVM runtime data areas.', 'Method area, heap, stack, PC registers and native method stacks.'],
+    ['Why is Java called robust?', 'Strong type checking, no pointers, exception handling and automatic garbage collection prevent many crashes.'],
+  ]),
+  ...fc(1, 'data-types', [
+    ['List the 8 primitive types.', 'byte, short, int, long, float, double, char, boolean.'],
+    ['Size of char in Java?', '16 bits (Unicode), range \\u0000 to \\uffff.'],
+    ['What is autoboxing?', 'Automatic conversion of a primitive to its wrapper object, e.g. Integer i = 10;'],
+    ['Widening vs narrowing casting', 'Widening (small → large type) is automatic; narrowing (large → small) needs an explicit cast and may lose data.'],
+    ['>> vs >>>', '>> is the signed right shift (fills with the sign bit); >>> is the unsigned right shift (fills with 0).'],
+    ['Value of 7 / 2 and 7 % 2?', '3 and 1 — integer division truncates.'],
+    ['&& vs &', '&& short-circuits (skips the right side if the left is false); & always evaluates both sides.'],
+  ]),
+  ...fc(1, 'control', [
+    ['while vs do-while', 'while checks the condition first (may run 0 times); do-while checks after the body (runs at least once).'],
+    ['What happens without break in a switch case?', 'Execution falls through into the following case(s).'],
+    ['break vs continue', 'break exits the loop; continue skips the rest of the current iteration.'],
+    ['What is a labelled break?', 'break label; exits the outer loop marked with that label.'],
+  ]),
+  ...fc(1, 'arrays-strings', [
+    ['arr.length vs s.length()', 'length is a field of arrays; length() is a method of String.'],
+    ['== vs equals() for Strings', '== compares references; equals() compares the characters.'],
+    ['Why are Strings immutable?', 'Methods return new String objects; immutability enables the string pool, thread safety and security.'],
+    ['String vs StringBuilder vs StringBuffer', 'String is immutable; StringBuilder is mutable and fast; StringBuffer is mutable and synchronized.'],
+    ['Default capacity of a Vector?', '10 — and it doubles when full.'],
+    ['Array vs Vector', 'Array: fixed size, primitives allowed. Vector: growable, objects only, synchronized, in java.util.'],
+  ]),
+  ...fc(1, 'functions', [
+    ['How are command-line arguments received?', 'As String[] args in main; convert numbers with Integer.parseInt.'],
+    ['Syntax of a varargs parameter', 'type... name — e.g. int... nums; it must be the last parameter.'],
+  ]),
+  ...fc(1, 'oop-concepts', [
+    ['Define encapsulation.', 'Wrapping data and methods into a single unit (class) and hiding the data using private access.'],
+    ['Define abstraction.', 'Showing only essential features and hiding implementation details.'],
+    ['Two kinds of polymorphism', 'Compile-time (method overloading) and run-time (method overriding / dynamic dispatch).'],
+    ['Procedural vs OOP approach', 'Procedural: top-down, function-centred, global data. OOP: bottom-up, object-centred, data hidden.'],
+    ['What are microservices?', 'An architecture where an application is built as small, independently deployable services communicating through APIs.'],
+  ]),
+  ...fc(1, 'classes-objects', [
+    ['Class vs object', 'A class is a blueprint; an object is an instance of it created with new.'],
+    ['Properties of a constructor', 'Same name as class, no return type, called automatically by new, can be overloaded, not inherited.'],
+    ['When does Java provide a default constructor?', 'Only if the class declares no constructor at all.'],
+    ['Uses of this', 'Refer to instance variables, call another constructor (this()), call current object\'s methods, pass/return the current object.'],
+    ['Access levels from most to least restrictive', 'private → default → protected → public.'],
+    ['What does Box b2 = b1; copy?', 'Only the reference — both variables point at the same object.'],
+    ['How is garbage collection done in Java?', 'The JVM automatically frees objects with no remaining references; System.gc() only requests it.'],
+  ]),
+  ...fc(2, 'overloading', [
+    ['What is method overloading?', 'Several methods in a class with the same name but different parameter lists.'],
+    ['Can methods be overloaded by return type only?', 'No — the parameter lists must differ.'],
+    ['Is Java pass-by-value or pass-by-reference?', 'Always pass-by-value. For objects, the value passed is a copy of the reference.'],
+    ['What is recursion? What must it have?', 'A method calling itself; it needs a base case to stop.'],
+    ['Error when recursion never stops?', 'StackOverflowError.'],
+  ]),
+  ...fc(2, 'static-final-inner', [
+    ['What is a static variable?', 'A class variable with one copy shared by all objects.'],
+    ['Restrictions on static methods', 'Can only directly access static data and call static methods; cannot use this or super.'],
+    ['When does a static block run?', 'Once, when the class is loaded — before main.'],
+    ['What is a blank final variable?', 'A final field not initialised at declaration; it must be assigned once in every constructor.'],
+    ['Four kinds of nested classes', 'Static nested, inner (non-static), local and anonymous.'],
+    ['Can an inner class access private members of the outer class?', 'Yes — an inner class has access to all members of its enclosing class.'],
+  ]),
+  ...fc(2, 'inheritance', [
+    ['Keyword for inheritance between classes', 'extends.'],
+    ['Types of inheritance supported with classes', 'Single, multilevel and hierarchical.'],
+    ['Why no multiple inheritance with classes?', 'To avoid ambiguity (diamond problem); use interfaces instead.'],
+    ['Three uses of super', 'Call superclass constructor super(); access hidden field super.x; call overridden method super.m().'],
+    ['Order of constructor execution', 'From the top of the hierarchy down: superclass first, subclass last.'],
+    ['Who can access protected members?', 'Classes in the same package and subclasses in any package.'],
+  ]),
+  ...fc(2, 'overriding', [
+    ['What is method overriding?', 'A subclass method with the same signature and return type as a superclass method, replacing its behaviour.'],
+    ['What is dynamic method dispatch?', 'Resolving a call to an overridden method at run time based on the object\'s actual type.'],
+    ['Three uses of final', 'final variable = constant; final method = cannot be overridden; final class = cannot be inherited.'],
+    ['Can final and abstract be used together on a class?', 'No — abstract needs subclassing, final forbids it.'],
+    ['Can static methods be overridden?', 'No — a static method with the same signature in a subclass hides the superclass method.'],
+  ]),
+  ...fc(3, 'packages', [
+    ['What is a package?', 'A namespace that groups related classes and interfaces, stored as a folder.'],
+    ['Where must the package statement appear?', 'As the first statement of the source file.'],
+    ['What is CLASSPATH?', 'An environment variable listing directories/JARs where Java looks for classes and packages.'],
+    ['Which package is imported automatically?', 'java.lang.'],
+    ['Advantages of packages', 'Reuse, avoid name conflicts, access control, better organisation.'],
+  ]),
+  ...fc(3, 'interfaces', [
+    ['Default modifiers of interface methods and fields', 'Methods: public abstract. Fields: public static final.'],
+    ['How does Java support multiple inheritance?', 'A class can implement multiple interfaces.'],
+    ['Interface vs abstract class (two differences)', 'Interface: only constants, no constructors, a class can implement many. Abstract class: any fields, constructors, only one can be extended.'],
+    ['extends vs implements', 'extends: class→class or interface→interface. implements: class→interface.'],
+  ]),
+  ...fc(3, 'exceptions', [
+    ['Checked vs unchecked exceptions', 'Checked are verified at compile time and must be handled/declared; unchecked (RuntimeException) are not.'],
+    ['throw vs throws', 'throw raises an exception object; throws declares exceptions a method may throw.'],
+    ['When does finally run?', 'Always — after try/catch, whether or not an exception occurred (even after return).'],
+    ['Superclass of all exceptions', 'java.lang.Throwable (subclasses Exception and Error).'],
+    ['How to create a custom checked exception?', 'class MyException extends Exception { MyException(String m) { super(m); } }'],
+    ['Why order catch blocks subclass first?', 'A superclass catch placed first would catch everything, making later catches unreachable (compile error).'],
+    ['Name 3 unchecked exceptions', 'ArithmeticException, NullPointerException, ArrayIndexOutOfBoundsException (also NumberFormatException).'],
+  ]),
+  ...fc(3, 'patterns', [
+    ['Purpose of the Singleton pattern', 'Ensure a class has only one instance and provide a global access point to it.'],
+    ['Three ingredients of a Singleton', 'Private constructor, private static instance field, public static getInstance().'],
+    ['Purpose of the Adapter pattern', 'Convert one class\'s interface into another interface that clients expect.'],
+    ['Category of Singleton and Adapter', 'Singleton is creational; Adapter is structural.'],
+  ]),
+  ...fc(4, 'solid', [
+    ['Expand SOLID', 'Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion.'],
+    ['Open/Closed Principle', 'Software entities should be open for extension but closed for modification.'],
+    ['Liskov Substitution Principle', 'Subclass objects must be usable wherever superclass objects are expected without breaking behaviour.'],
+    ['Dependency Inversion Principle', 'High-level modules should depend on abstractions, not concrete classes.'],
+  ]),
+  ...fc(4, 'swing', [
+    ['Why is AWT heavyweight?', 'Its components rely on native OS peers.'],
+    ['Three advantages of Swing over AWT', 'Lightweight/platform-independent, pluggable look and feel, richer component set (plus MVC).'],
+    ['MVC stands for', 'Model (data), View (display), Controller (input handling).'],
+    ['Component vs container', 'A component is a UI element; a container holds components (JFrame, JPanel).'],
+    ['Default layout of a JFrame content pane', 'BorderLayout.'],
+    ['Default layout of a JPanel', 'FlowLayout.'],
+    ['Steps to show a JFrame', 'Create JFrame → setSize → setDefaultCloseOperation → add components → setVisible(true).'],
+  ]),
+  ...fc(4, 'events', [
+    ['Three parts of the delegation event model', 'Event source, event object, event listener.'],
+    ['Listener for button clicks', 'ActionListener with actionPerformed(ActionEvent e).'],
+    ['Why use adapter classes?', 'They implement listener interfaces with empty methods, so you override only what you need.'],
+    ['How does a listener receive events?', 'It must implement the listener interface and be registered with the source using addXxxListener().'],
+  ]),
+  ...fc(4, 'jdbc', [
+    ['JDBC stands for', 'Java Database Connectivity.'],
+    ['Four types of JDBC drivers', 'Type 1 JDBC-ODBC bridge, Type 2 Native-API, Type 3 Network protocol, Type 4 Thin (pure Java).'],
+    ['Steps to connect to a database', 'Load driver → getConnection → create Statement → execute → process ResultSet → close.'],
+    ['executeQuery vs executeUpdate', 'executeQuery runs SELECT and returns a ResultSet; executeUpdate runs INSERT/UPDATE/DELETE/DDL and returns a row count.'],
+    ['Why prefer PreparedStatement?', 'Pre-compiled, faster for repeated use, and prevents SQL injection via ? parameters.'],
+    ['What does rs.next() do?', 'Moves the ResultSet cursor to the next row; returns false when no rows remain.'],
+  ]),
+];
+
+const prog = (body: string) => `public class Main {\n    public static void main(String[] args) {\n${body.split('\n').map(l => '        ' + l).join('\n')}\n    }\n}`;
+
+export const QUIZ: QuizQ[] = [
+  // ---- Module 1
+  { id: 'q1', m: 1, topic: 'java-intro', kind: 'mcq', q: 'What does javac produce from Main.java?', options: ['Main.exe', 'Main.class containing bytecode', 'Main.obj with machine code', 'Main.jar'], answer: 1, explain: 'javac compiles source into platform-neutral bytecode stored in Main.class; the JVM then runs it.' },
+  { id: 'q2', m: 1, topic: 'java-intro', kind: 'mcq', q: 'Which component converts frequently-used bytecode into native code at run time?', options: ['Class loader', 'Bytecode verifier', 'JIT compiler', 'Garbage collector'], answer: 2, explain: 'The Just-In-Time compiler compiles "hot" bytecode to native machine code for speed.' },
+  { id: 'q3', m: 1, topic: 'java-intro', kind: 'mcq', q: 'Which statement about JDK, JRE and JVM is correct?', options: ['JVM contains the JDK', 'JRE contains the JDK', 'JDK contains the JRE, which contains the JVM', 'They are unrelated'], answer: 2, explain: 'JDK = JRE + tools; JRE = JVM + libraries.' },
+  { id: 'q4', m: 1, topic: 'data-types', kind: 'output', q: 'What does this print?', code: prog('int x = 10;\nint y = x++ + ++x;\nSystem.out.println(x + " " + y);'), options: ['12 22', '11 21', '12 21', '12 23'], answer: 0, explain: 'x++ yields 10 (x becomes 11); ++x makes x 12 and yields 12. y = 10 + 12 = 22, x = 12.' },
+  { id: 'q5', m: 1, topic: 'data-types', kind: 'output', q: 'What does this print?', code: prog('System.out.println("Sum: " + 2 + 3);\nSystem.out.println(2 + 3 + " is the sum");'), options: ['Sum: 5\n5 is the sum', 'Sum: 23\n5 is the sum', 'Sum: 23\n23 is the sum', 'Sum: 5\n23 is the sum'], answer: 1, explain: '+ is evaluated left to right. "Sum: " + 2 gives a String, so 3 is appended as text. In the second line 2 + 3 is added first.' },
+  { id: 'q6', m: 1, topic: 'data-types', kind: 'output', q: 'What does this print?', code: prog('double d = 9.99;\nint i = (int) d;\nbyte b = (byte) 130;\nSystem.out.println(i + " " + b);'), options: ['10 130', '9 130', '9 -126', '10 -126'], answer: 2, explain: 'Casting to int truncates 9.99 to 9. 130 does not fit in a byte (−128..127) so it wraps to 130 − 256 = −126.' },
+  { id: 'q7', m: 1, topic: 'data-types', kind: 'mcq', q: 'What is the size of a char in Java?', options: ['8 bits', '16 bits', '32 bits', 'Depends on the platform'], answer: 1, explain: 'Java chars are 16-bit Unicode characters on every platform.' },
+  { id: 'q8', m: 1, topic: 'control', kind: 'output', q: 'What does this print?', code: prog('int k = 2;\nswitch (k) {\n    case 1: System.out.print("A");\n    case 2: System.out.print("B");\n    case 3: System.out.print("C");\n    default: System.out.print("D");\n}'), options: ['B', 'BC', 'BCD', 'D'], answer: 2, explain: 'No break statements, so execution falls through from case 2 into case 3 and default.' },
+  { id: 'q9', m: 1, topic: 'control', kind: 'mcq', q: 'How many times is "Hi" printed?', code: prog('int i = 10;\ndo {\n    System.out.println("Hi");\n} while (i < 5);'), options: ['0', '1', '5', '10'], answer: 1, explain: 'do-while is exit-controlled: the body runs once before the condition is checked.' },
+  { id: 'q10', m: 1, topic: 'arrays-strings', kind: 'output', q: 'What does this print?', code: prog('String a = "Java";\nString b = "Java";\nString c = new String("Java");\nSystem.out.println((a == b) + " " + (a == c) + " " + a.equals(c));'), options: ['true true true', 'true false true', 'false false true', 'true false false'], answer: 1, explain: 'Literals share one pooled object (a == b). new String creates a separate object (a != c), but equals compares contents.' },
+  { id: 'q11', m: 1, topic: 'arrays-strings', kind: 'output', q: 'What does this print?', code: prog('int[] a = {3, 6, 9};\nint[] b = a;\nb[0] = 100;\nSystem.out.println(a[0] + " " + a.length);'), options: ['3 3', '100 3', '100 2', 'Compile error'], answer: 1, explain: 'b = a copies the reference, so both names refer to the same array. a.length is 3.' },
+  { id: 'q12', m: 1, topic: 'arrays-strings', kind: 'output', q: 'What does this print?', code: prog('String s = "Programming";\nSystem.out.println(s.substring(3, 7) + " " + s.indexOf(\'g\') + " " + s.charAt(0));'), options: ['gram 3 P', 'gramm 3 P', 'ogra 3 P', 'gram 10 P'], answer: 0, explain: 'substring(3, 7) takes indices 3–6: "gram". The first g is at index 3. charAt(0) is P.' },
+  { id: 'q13', m: 1, topic: 'arrays-strings', kind: 'mcq', q: 'What is the initial capacity of new Vector<>()?', options: ['0', '8', '10', '16'], answer: 2, explain: 'A Vector starts with capacity 10 and doubles when it fills up.' },
+  { id: 'q14', m: 1, topic: 'functions', kind: 'output', q: 'What does this print?', code: `public class Main {
+    static int sum(int... n) {
+        int s = 0;
+        for (int x : n) s += x;
+        return s;
+    }
+    public static void main(String[] args) {
+        System.out.println(sum() + sum(1, 2) + sum(3, 4, 5));
+    }
+}`, options: ['0315', '15', '3 12', 'Compile error'], answer: 1, explain: 'sum() = 0, sum(1,2) = 3, sum(3,4,5) = 12; all ints, so 0 + 3 + 12 = 15.' },
+  { id: 'q15', m: 1, topic: 'oop-concepts', kind: 'mcq', q: 'Making fields private and exposing getters/setters is an example of…', options: ['Inheritance', 'Polymorphism', 'Encapsulation', 'Recursion'], answer: 2, explain: 'Encapsulation hides data inside the class and controls access through methods.' },
+  { id: 'q16', m: 1, topic: 'oop-concepts', kind: 'mcq', q: 'Which approach is typical of procedural programming?', options: ['Bottom-up, data hidden in objects', 'Top-down, program divided into functions', 'Uses access specifiers', 'Supports method overriding'], answer: 1, explain: 'Procedural programs are designed top-down as a set of functions with shared data.' },
+  { id: 'q17', m: 1, topic: 'classes-objects', kind: 'output', q: 'What does this print?', code: `class Box {
+    int w;
+    Box(int w) { this.w = w; }
 }
-
-export const PRACTICE: PracticeQ[] = [
-  /* ================= PART A style (3 marks) ================= */
-  { id: 'pa1', module: 1, topicId: 'm1-strategies', part: 'A', marks: 3,
-    pattern: 'Trial and error (jigsaw puzzle, Dec 2024)',
-    text: 'You find a 3-digit combination lock with no hint about the code. Explain how you would open it using trial and error and state one drawback of the method.',
-    answer: ['Try combinations systematically: 000, 001, 002 … 999; after every attempt check whether the lock opens and discard the failed combination.', 'It needs no prior knowledge of the problem, so it works when no rule or formula is known.', 'Drawback: up to 10³ = 1000 attempts, so it becomes very slow when the number of possibilities grows.'] },
-  { id: 'pa2', module: 1, topicId: 'm1-strategies', part: 'A', marks: 3,
-    pattern: 'Working backwards (mangoes / Drishti, Series 1)',
-    text: 'A number is doubled, 6 is added, and the result is halved to give 11. Using the working-backwards strategy, find the number.',
-    answer: ['Start from the end result and undo each step in reverse order.', '11 × 2 = 22 (undo halving) → 22 − 6 = 16 (undo adding 6) → 16 ÷ 2 = 8 (undo doubling).', 'Check forwards: 8 × 2 = 16, + 6 = 22, ÷ 2 = 11 ✓. The number is 8.'] },
-  { id: 'pa3', module: 1, topicId: 'm1-python', part: 'A', marks: 3,
-    pattern: 'Predict the output of expressions (every paper)',
-    text: 'Write the output of: (i) print(10 // 3 ** 2 + 5 % 3)  (ii) print(not (4 > 2) or (6 == 6) and 0)  (iii) print(2 ** 2 ** 3)',
-    answer: ['(i) ** first: 3 ** 2 = 9; then // and % (left to right): 10 // 9 = 1 and 5 % 3 = 2; finally + → 3.', '(ii) not (4 > 2) → False; (6 == 6) and 0 → 0 (and returns the last value when the first is True); False or 0 → 0.', '(iii) ** is right-associative: 2 ** (2 ** 3) = 2 ** 8 = 256.'],
-    code: 'print(10 // 3 ** 2 + 5 % 3)\nprint(not (4 > 2) or (6 == 6) and 0)\nprint(2 ** 2 ** 3)' },
-  { id: 'pa4', module: 1, topicId: 'm1-python', part: 'A', marks: 3,
-    pattern: 'range() output (Dec 2024)',
-    text: 'Write the output: (i) for i in range(5, 0, -2): print(i, end=" ")   (ii) print(list(range(3, 15, 4)))',
-    answer: ['(i) 5 3 1 — starts at 5, steps by −2 and stops before reaching 0.', '(ii) [3, 7, 11] — 15 is excluded because range() stops before the end value.'],
-    code: 'for i in range(5, 0, -2):\n    print(i, end=" ")\nprint()\nprint(list(range(3, 15, 4)))' },
-  { id: 'pa5', module: 2, topicId: 'm2-pseudocode', part: 'A', marks: 3,
-    pattern: 'Sentinel-controlled input (-5555 / age 0)',
-    text: 'What is a sentinel value? Write pseudocode to add the numbers entered by the user until the user enters -1.',
-    answer: ['A sentinel is a special value that is not valid data and signals the end of input (here −1).', 'READ x', 'sum ← 0', 'WHILE x ≠ −1 DO', '    sum ← sum + x', '    READ x', 'ENDWHILE', 'PRINT sum', 'The first READ sits before the loop so that −1 is never added to the sum.'] },
-  { id: 'pa6', module: 2, topicId: 'm2-flowcharts', part: 'A', marks: 3,
-    pattern: 'Decision flowcharts (parking fee, traffic light)',
-    text: 'Describe (or draw) a flowchart that reads a number and prints whether it is positive, negative or zero. Name the symbols you use.',
-    answer: ['Start (terminator) → Input N (parallelogram).', 'Decision (diamond): N > 0? — Yes → Output "Positive" (parallelogram).', 'No → second diamond: N < 0? — Yes → Output "Negative"; No → Output "Zero".', 'All three outputs join and go to Stop (terminator). Arrows show the flow; two nested decisions are needed because there are three outcomes.'] },
-  { id: 'pa7', module: 2, topicId: 'm2-pseudocode', part: 'A', marks: 3,
-    pattern: 'CASE statement (model paper Q3)',
-    text: 'Write a case statement that examines the value of choice and prints: 1 → "Add", 2 → "Subtract", 3 → "Multiply", any other value → "Invalid choice".',
-    answer: ['CASE choice OF', '    1: PRINT "Add"', '    2: PRINT "Subtract"', '    3: PRINT "Multiply"', '    OTHERWISE: PRINT "Invalid choice"', 'ENDCASE', 'OTHERWISE (default) catches every value not listed.'] },
-  { id: 'pa8', module: 3, topicId: 'm3-selection', part: 'A', marks: 3,
-    pattern: 'List vs tuple vs string (May 2025)',
-    text: 'Given t = (10, 20, 30) and l = [10, 20, 30], what happens when t[1] = 99 and l[1] = 99 are executed? What is printed by print(t[::-1])?',
-    answer: ['l[1] = 99 works: lists are mutable, so l becomes [10, 99, 30].', 't[1] = 99 raises TypeError: tuples are immutable (strings are immutable too).', 'print(t[::-1]) → (30, 20, 10): slicing with step −1 builds a new reversed tuple; t itself is unchanged.'],
-    code: 't = (10, 20, 30)\nl = [10, 20, 30]\nl[1] = 99\nprint(l)\ntry:\n    t[1] = 99\nexcept TypeError as e:\n    print("TypeError:", e)\nprint(t[::-1])' },
-  { id: 'pa9', module: 3, topicId: 'm3-decomposition', part: 'A', marks: 3,
-    pattern: 'Decomposition (menu-driven calculator, model paper Q1)',
-    text: 'Decompose the problem "withdraw cash from an ATM" into modules and state what each module does.',
-    answer: ['verify_card() – read the card and check the PIN.', 'read_amount() – input the amount and validate it (multiple of 100, ≥ 0).', 'check_balance() – compare the amount with the account balance.', 'dispense_cash() – release notes and update the balance.', 'print_receipt() – show the transaction details.', 'A main routine calls them in order; each module can be written and tested independently.'] },
-  { id: 'pa10', module: 3, topicId: 'm3-recursion', part: 'A', marks: 3,
-    pattern: 'Identify and fix the recursion bug (list_sum, ABC gcd)',
-    text: 'Identify the problem in def fact(n): return n * fact(n - 1) and rewrite it correctly. What error does the original raise?',
-    answer: ['There is no base case, so the recursion never stops (circularity / infinite recursion) and Python raises RecursionError.', 'Fix: stop at the smallest input.', 'def fact(n):\n    if n <= 1:      # base case\n        return 1\n    return n * fact(n - 1)'],
-    code: 'def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)\nprint(fact(5))' },
-  { id: 'pa11', module: 3, topicId: 'm3-recursion', part: 'A', marks: 3,
-    pattern: 'Value returned by a recursive call (A(1,2), Series 2)',
-    text: 'g(n) returns 1 if n ≤ 1, otherwise n × g(n − 2). Find the value returned by g(6) and show the calls.',
-    answer: ['g(6) = 6 × g(4)', 'g(4) = 4 × g(2)', 'g(2) = 2 × g(0)', 'g(0) = 1 (base case)', 'Unwinding: g(2) = 2, g(4) = 8, g(6) = 48.'],
-    code: 'def g(n):\n    return 1 if n <= 1 else n * g(n - 2)\nprint(g(6))' },
-  { id: 'pa12', module: 4, topicId: 'm4-bruteforce', part: 'A', marks: 3,
-    pattern: 'Padlock attempts (Series 2, May 2025)',
-    text: 'How many attempts are needed to guarantee opening a 5-digit numeric lock (digits 0–9) by brute force? Why is it the worst case?',
-    answer: ['Each of the 5 positions has 10 choices: 10⁵ = 1,00,000 combinations (00000 … 99999).', 'The worst case is when the correct code is the last one tried, so all 1,00,000 attempts are needed to guarantee success.', 'On average about half of that is needed.'] },
-  { id: 'pa13', module: 4, topicId: 'm4-dp', part: 'A', marks: 3,
-    pattern: 'Counting arrangements (plutonium chain, model paper Q2)',
-    text: 'In how many ways can a binary string of length 4 be written so that no two 1s are next to each other? Give the recurrence you used.',
-    answer: ['Let f(n) be the number of valid strings of length n. If it ends in 0, the first n−1 characters are any valid string: f(n−1). If it ends in 1, the previous character must be 0: f(n−2).', 'f(n) = f(n−1) + f(n−2) with f(1) = 2, f(2) = 3 (a Fibonacci recurrence).', 'f(3) = 5, f(4) = 8.'],
-    code: 'print(sum(1 for i in range(16) if "11" not in format(i, "04b")))' },
-  { id: 'pa14', module: 4, topicId: 'm4-dp', part: 'A', marks: 3,
-    pattern: 'Overlapping subproblems (Fibonacci, staircase)',
-    text: 'Why is the plain recursive Fibonacci slow? How many calls does fib(5) make, and how does memoization help?',
-    answer: ['fib(n) recomputes the same subproblems again and again (fib(3) is computed twice, fib(2) three times in fib(5)) – overlapping subproblems.', 'fib(5) makes 15 calls in total; the number of calls grows exponentially with n.', 'Memoization stores each result the first time it is computed, so every fib(k) is computed once: only O(n) calls.'],
-    code: 'calls = 0\ndef fib(n):\n    global calls\n    calls += 1\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\nfib(5)\nprint(calls)' },
-  { id: 'pa15', module: 4, topicId: 'm4-greedy', part: 'A', marks: 3,
-    pattern: 'Compare greedy and dynamic programming (asked in 4 papers)',
-    text: 'Compare and contrast the greedy approach and dynamic programming on three points.',
-    answer: ['Choice: greedy makes the locally best choice at each step and never reconsiders; DP considers all sub-choices and combines stored sub-results.', 'Optimality: greedy is optimal only when the problem has the greedy-choice property (e.g. activity selection, fractional knapsack); DP is optimal whenever there is optimal substructure with overlapping subproblems.', 'Cost: greedy is usually faster and uses less memory; DP uses a table (memoization / tabulation) and more memory.', 'Example: coin change {1, 5, 10, 25} → greedy works; {1, 3, 4} for 6 → greedy gives 4+1+1 but DP finds 3+3.'] },
-  { id: 'pa16', module: 4, topicId: 'm4-random', part: 'A', marks: 3,
-    pattern: 'Randomized approach (hats, Monte Carlo)',
-    text: 'Explain how the value of π can be estimated using a randomized (Monte Carlo) approach.',
-    answer: ['Throw n random points into the unit square 0 ≤ x, y ≤ 1; a quarter circle of radius 1 lies inside it.', 'Count the points with x² + y² ≤ 1 (inside the quarter circle).', 'Area ratio: inside / n ≈ (π/4) / 1, so π ≈ 4 × inside / n.', 'The estimate improves as n increases but is never exact – randomized results are approximate.'],
-    code: 'import random\nrandom.seed(1)\nn = 100000\ninside = sum(random.random()**2 + random.random()**2 <= 1 for _ in range(n))\nprint(4 * inside / n)   # close to 3.14' },
-  { id: 'pa17', module: 4, topicId: 'm4-divide', part: 'A', marks: 3,
-    pattern: 'Divide-and-conquer basics',
-    text: 'State the three steps of the divide-and-conquer approach and identify them in binary search.',
-    answer: ['Divide: split the problem into smaller sub-problems of the same kind.', 'Conquer: solve each sub-problem (recursively; solve directly when small enough).', 'Combine: merge the sub-solutions into the answer.', 'Binary search: divide = compare the key with the middle element and keep one half; conquer = search that half; combine = nothing to merge (the half’s answer is the answer).'] },
-
-  /* ================= PART B style (5–9 marks) ================= */
-  { id: 'pb1', module: 1, topicId: 'm1-strategies', part: 'B', marks: 6,
-    pattern: 'Means-ends analysis scenario (asked in 5 papers)',
-    text: 'Your department is organising a one-day tech fest in four weeks. Explain how you would apply Means-Ends Analysis to plan it.',
-    answer: ['Current state: no plan, no budget, no volunteers. Goal state: a successful, fully-run tech fest on the date.', 'Find the differences: no venue, no event list, no funds, no publicity, no volunteers.', 'Choose an operator for each difference and make it a sub-goal: fix the date & venue → finalise events → get budget approval / sponsors → form volunteer teams → publicise → run rehearsal.', 'Apply the operators in order of dependency; after each, compare the new state with the goal again.', 'Repeat until no difference remains. Large differences (budget) are tackled first because other sub-goals depend on them.'] },
-  { id: 'pb2', module: 1, topicId: 'm1-strategies', part: 'B', marks: 5,
-    pattern: 'Stamps / mangoes word problems (Series 1)',
-    text: 'A farm has chickens and cows. There are 30 heads and 74 legs in all. How many of each are there? Solve it by guess-and-check and by forming an equation.',
-    answer: ['Guess and check: try 20 chickens + 10 cows → 40 + 40 = 80 legs (too many); 25 + 5 → 50 + 20 = 70 (too few); 23 + 7 → 46 + 28 = 74 ✓.', 'Equation: let c = chickens, so cows = 30 − c. Legs: 2c + 4(30 − c) = 74 → 120 − 2c = 74 → c = 23.', 'Answer: 23 chickens and 7 cows.'],
-    code: 'print([(c, 30 - c) for c in range(31) if 2*c + 4*(30 - c) == 74])' },
-  { id: 'pb3', module: 1, topicId: 'm1-process', part: 'B', marks: 6,
-    pattern: 'Six problem-solving steps (asked in 4 papers)',
-    text: 'Walk through the six problem-solving steps to calculate simple interest.',
-    answer: ['1. Define/understand the problem: find the simple interest earned on a principal for a given time at a given rate.', '2. Formulate a model: SI = P × R × T / 100. Inputs: P, R, T. Output: SI.', '3. Develop an algorithm: READ P, R, T → SI ← P × R × T / 100 → PRINT SI.', '4. Write the program: p = float(input()) … si = p * r * t / 100; print(si).', '5. Test: P = 1000, R = 5, T = 2 → 100.0; also P = 0 → 0.', '6. Evaluate / maintain: correct for all valid positive inputs; reject negative values; the program can be reused for other loans.'],
-    code: 'p, r, t = 1000, 5, 2\nprint(p * r * t / 100)' },
-  { id: 'pb4', module: 2, topicId: 'm2-pseudocode', part: 'B', marks: 6,
-    pattern: 'Divisible by A but not by B (delivery times, Dec 2024)',
-    text: 'Write pseudocode to display all numbers from 1 to 200 that are divisible by 7 but not by 5, and print how many such numbers there are.',
-    answer: ['count ← 0', 'FOR n ← 1 TO 200 DO', '    IF n MOD 7 = 0 AND n MOD 5 ≠ 0 THEN', '        PRINT n', '        count ← count + 1', '    ENDIF', 'ENDFOR', 'PRINT count', 'Result: 23 numbers (7, 14, 21, 28, 42 … 196); multiples of 35 are excluded.'],
-    code: 'count = 0\nfor n in range(1, 201):\n    if n % 7 == 0 and n % 5 != 0:\n        count += 1\nprint(count)' },
-  { id: 'pb5', module: 2, topicId: 'm2-pseudocode', part: 'B', marks: 6,
-    pattern: 'Multi-branch decision (grading, parking fee)',
-    text: 'An electricity board charges ₹3 per unit for the first 100 units, ₹5 per unit for the next 100 units and ₹7 per unit above 200 units, plus a fixed charge of ₹50. Write an algorithm to compute the bill and trace it for 250 units.',
-    answer: ['READ units', 'IF units ≤ 100 THEN bill ← units × 3', 'ELSE IF units ≤ 200 THEN bill ← 100 × 3 + (units − 100) × 5', 'ELSE bill ← 100 × 3 + 100 × 5 + (units − 200) × 7', 'ENDIF', 'bill ← bill + 50', 'PRINT bill', 'Trace for 250: 300 + 500 + 50 × 7 (= 350) + 50 = ₹1200.'],
-    code: 'def bill(u):\n    if u <= 100:\n        b = u * 3\n    elif u <= 200:\n        b = 300 + (u - 100) * 5\n    else:\n        b = 300 + 500 + (u - 200) * 7\n    return b + 50\nprint(bill(250), bill(80), bill(150))' },
-  { id: 'pb6', module: 2, topicId: 'm2-flowcharts', part: 'B', marks: 6,
-    pattern: 'Loop flowcharts (factorial, Fibonacci, largest of n)',
-    text: 'Draw (describe) a flowchart to find the sum of the digits of a positive integer. Trace it for 4729.',
-    answer: ['Start → Input N → sum ← 0.', 'Decision: N > 0? — Yes: d ← N MOD 10; sum ← sum + d; N ← N DIV 10; arrow returns to the decision (loop). No: Output sum → Stop.', 'Trace N = 4729: d = 9, sum = 9, N = 472 → d = 2, sum = 11, N = 47 → d = 7, sum = 18, N = 4 → d = 4, sum = 22, N = 0 → exit, output 22.'],
-    code: 'n, s = 4729, 0\nwhile n > 0:\n    s += n % 10\n    n //= 10\nprint(s)' },
-  { id: 'pb7', module: 3, topicId: 'm3-selection', part: 'B', marks: 6,
-    pattern: 'String-processing programs (text rearrange, mobile number)',
-    text: 'Write a Python program that reads a string and counts the vowels, consonants and digits in it.',
-    answer: ['Loop over every character; use isalpha() / isdigit() to classify and test vowels with membership in "aeiouAEIOU".', 'Spaces and punctuation are ignored. For "Hello World 2024!" → vowels 3, consonants 7, digits 4.'],
-    code: 's = "Hello World 2024!"\nv = c = d = 0\nfor ch in s:\n    if ch.isalpha():\n        if ch in "aeiouAEIOU":\n            v += 1\n        else:\n            c += 1\n    elif ch.isdigit():\n        d += 1\nprint("Vowels:", v, "Consonants:", c, "Digits:", d)' },
-  { id: 'pb8', module: 3, topicId: 'm3-selection', part: 'B', marks: 6,
-    pattern: 'Largest / smallest in a list (asked in 5 papers)',
-    text: 'Write a program to find the second largest distinct element of a list without using sort().',
-    answer: ['Keep two variables: first (largest so far) and second (next largest, different from first).', 'For each x: if x > first → second ← first, first ← x; elif x > second and x ≠ first → second ← x.', 'For [12, 45, 7, 45, 30] the answer is 30 (the duplicate 45 is not counted twice). One pass, O(n).'],
-    code: 'a = [12, 45, 7, 45, 30]\nfirst = second = float("-inf")\nfor x in a:\n    if x > first:\n        second, first = first, x\n    elif x > second and x != first:\n        second = x\nprint(second)' },
-  { id: 'pb9', module: 3, topicId: 'm3-selection', part: 'B', marks: 6,
-    pattern: 'Dictionary programs (telephone directory, May 2026)',
-    text: 'Write a Python program that reads a sentence and prints how many times each word occurs, using a dictionary.',
-    answer: ['Split the sentence into words (lower-case them to ignore case).', 'For each word: if it is already a key, add 1 to its value, otherwise store 1. dict.get(word, 0) + 1 does both in one line.', 'Print the key–value pairs.'],
-    code: 'text = "the cat and the hat and the bat"\ncount = {}\nfor w in text.lower().split():\n    count[w] = count.get(w, 0) + 1\nprint(count)' },
-  { id: 'pb10', module: 3, topicId: 'm3-decomposition', part: 'B', marks: 6,
-    pattern: 'Modular programs (inventory, prime checker, Series 2)',
-    text: 'Write a modular Python program for a student result: one function to read marks, one to compute the average, one to find the grade (A ≥ 80, B ≥ 60, C ≥ 40, else F) and one to display the result. Explain how the functions are connected.',
-    answer: ['Each function does one job; main() calls them in sequence and passes values by arguments / return values.', 'read_marks() returns the list → average(marks) returns a number → grade(avg) returns a letter → show(avg, g) prints.', 'Benefits: each module is tested separately, can be reused, and the program is easier to read and debug.'],
-    code: 'def read_marks():\n    return [78, 85, 91]          # would use input() in a real run\n\ndef average(marks):\n    return sum(marks) / len(marks)\n\ndef grade(avg):\n    if avg >= 80: return "A"\n    if avg >= 60: return "B"\n    if avg >= 40: return "C"\n    return "F"\n\ndef show(avg, g):\n    print(f"Average = {avg:.2f}, Grade = {g}")\n\ndef main():\n    m = read_marks()\n    a = average(m)\n    show(a, grade(a))\n\nmain()' },
-  { id: 'pb11', module: 3, topicId: 'm3-recursion', part: 'B', marks: 6,
-    pattern: 'Recursion with call-stack trace (asked in 3 papers)',
-    text: 'Write a recursive function to find the sum of the digits of a number. Trace it for 4729 and explain how the call stack grows and shrinks.',
-    answer: ['Base case: n == 0 → return 0. Recursive case: last digit + sum of the remaining digits → n % 10 + digit_sum(n // 10).', 'Stack grows: digit_sum(4729) → digit_sum(472) → digit_sum(47) → digit_sum(4) → digit_sum(0).', 'digit_sum(0) returns 0 (stack now shrinks): digit_sum(4) = 4 + 0 = 4 → digit_sum(47) = 7 + 4 = 11 → digit_sum(472) = 2 + 11 = 13 → digit_sum(4729) = 9 + 13 = 22.', 'Each call waits on the stack (last in, first out) until the call above it returns.'],
-    code: 'def digit_sum(n):\n    if n == 0:\n        return 0\n    return n % 10 + digit_sum(n // 10)\nprint(digit_sum(4729))' },
-  { id: 'pb12', module: 3, topicId: 'm3-recursion', part: 'B', marks: 5,
-    pattern: 'Recursive reverse / palindrome / search',
-    text: 'Write a recursive function to reverse a string and use it to test whether a word is a palindrome. State the base case and say how circularity is avoided.',
-    answer: ['Base case: a string of length 0 or 1 is its own reverse.', 'Recursive case: reverse(s) = reverse(s[1:]) + s[0] – the problem shrinks by one character on every call, so the base case is always reached (no circularity).', 'A word is a palindrome if reverse(word) == word: "level" → yes, "algo" → no.'],
-    code: 'def rev(s):\n    if len(s) <= 1:\n        return s\n    return rev(s[1:]) + s[0]\nprint(rev("level"), rev("algo"))' },
-  { id: 'pb13', module: 4, topicId: 'm4-bruteforce', part: 'B', marks: 6,
-    pattern: 'Brute force with step counting (inversions, subset sum)',
-    text: 'Design a brute-force algorithm to find all pairs of elements in a list whose sum is 10. Count the comparisons in terms of n.',
-    answer: ['Check every pair (i, j) with i < j using two nested loops and test a[i] + a[j] == 10.', 'Number of pairs checked = n(n−1)/2, so the running time is O(n²). For n = 7 → 21 comparisons.', 'For [2, 7, 4, 5, 9, 1, 6] the pairs are (4, 6) and (9, 1).'],
-    code: 'a = [2, 7, 4, 5, 9, 1, 6]\npairs = []\nfor i in range(len(a)):\n    for j in range(i + 1, len(a)):\n        if a[i] + a[j] == 10:\n            pairs.append((a[i], a[j]))\nprint(pairs)' },
-  { id: 'pb14', module: 4, topicId: 'm4-divide', part: 'B', marks: 6,
-    pattern: 'Divide and conquer search / x^n (Series 2, model paper)',
-    text: 'Write pseudocode for binary search and trace it on [3, 8, 12, 19, 25, 31, 40] for the key 25.',
-    answer: ['low ← 0, high ← n − 1', 'WHILE low ≤ high: mid ← (low + high) DIV 2; IF a[mid] = key return mid; ELSE IF a[mid] < key low ← mid + 1; ELSE high ← mid − 1', 'return −1 (not found)', 'Trace: low 0, high 6 → mid 3 (19 < 25) → low 4; mid 5 (31 > 25) → high 4; mid 4 (25) → found at index 4.', 'Each step halves the search space, so at most about log₂ n comparisons are needed.'],
-    code: 'a = [3, 8, 12, 19, 25, 31, 40]\nkey = 25\nlow, high = 0, len(a) - 1\nwhile low <= high:\n    mid = (low + high) // 2\n    print(low, high, mid, a[mid])\n    if a[mid] == key:\n        break\n    if a[mid] < key:\n        low = mid + 1\n    else:\n        high = mid - 1' },
-  { id: 'pb15', module: 4, topicId: 'm4-divide', part: 'B', marks: 6,
-    pattern: 'Merge sort diagram (asked in 3 papers)',
-    text: 'Sort the list 29, 10, 14, 37, 13, 5, 21 using merge sort. Show how it is split and merged at each stage.',
-    answer: ['Split: [29 10 14 37 13 5 21] → [29 10 14] | [37 13 5 21] → [29] [10 14] | [37 13] [5 21] → [10] [14], [37] [13], [5] [21].', 'Merge back up: [10]+[14] → [10 14]; [29]+[10 14] → [10 14 29]; [37]+[13] → [13 37]; [5]+[21] → [5 21]; [13 37]+[5 21] → [5 13 21 37].', 'Final merge: [10 14 29] + [5 13 21 37] → [5 10 13 14 21 29 37].', 'Time O(n log n): log₂ n levels of splitting, each level does O(n) work in merging.'],
-    code: 'def ms(a):\n    if len(a) <= 1:\n        return a\n    m = len(a) // 2\n    L, R = ms(a[:m]), ms(a[m:])\n    out, i, j = [], 0, 0\n    while i < len(L) and j < len(R):\n        if L[i] <= R[j]:\n            out.append(L[i]); i += 1\n        else:\n            out.append(R[j]); j += 1\n    return out + L[i:] + R[j:]\nprint(ms([29, 10, 14, 37, 13, 5, 21]))' },
-  { id: 'pb16', module: 4, topicId: 'm4-dp', part: 'B', marks: 6,
-    pattern: 'Memoization vs tabulation (asked in 3 papers)',
-    text: 'Using dynamic programming, find the number of ways to climb 6 stairs taking 1 or 2 steps at a time. Show both the memoization and the tabulation approach.',
-    answer: ['Recurrence: ways(n) = ways(n−1) + ways(n−2), ways(0) = ways(1) = 1 (optimal substructure + overlapping subproblems).', 'Memoization (top-down): recursive function with a dictionary that stores each ways(k) after it is first computed.', 'Tabulation (bottom-up): fill a table t[0..6] = 1, 1, 2, 3, 5, 8, 13 from the smallest case upwards.', 'Answer: 13 ways. Both take O(n) time; tabulation avoids recursion overhead.'],
-    code: 'memo = {}\ndef ways(n):\n    if n <= 1:\n        return 1\n    if n not in memo:\n        memo[n] = ways(n - 1) + ways(n - 2)\n    return memo[n]\nprint(ways(6))\n\nt = [1, 1]\nfor i in range(2, 7):\n    t.append(t[i - 1] + t[i - 2])\nprint(t)' },
-  { id: 'pb17', module: 4, topicId: 'm4-greedy', part: 'B', marks: 6,
-    pattern: 'Greedy – maximum number of tasks / items (Dec 2024, Dec 2025)',
-    text: 'Task times are [4, 2, 7, 1, 3, 5] minutes and you have 12 minutes. Write a greedy algorithm to maximise the number of tasks completed, and explain why the greedy choice is correct.',
-    answer: ['Greedy choice: always pick the shortest remaining task – it leaves the most time for the others.', 'Sort: [1, 2, 3, 4, 5, 7]; add tasks while the total stays ≤ 12: 1, 3, 6, 10 (next would be 15 > 12) → stop.', 'Result: 4 tasks (1 + 2 + 3 + 4 = 10 minutes).', 'Why correct: any set of k tasks has total time ≥ the sum of the k smallest, so if some k tasks fit, the k smallest also fit (exchange argument).'],
-    code: 'times = sorted([4, 2, 7, 1, 3, 5])\nlimit, used, done = 12, 0, 0\nfor t in times:\n    if used + t <= limit:\n        used += t\n        done += 1\n    else:\n        break\nprint(done, used)' },
-  { id: 'pb18', module: 4, topicId: 'm4-greedy', part: 'B', marks: 6,
-    pattern: 'Greedy lunch menu / fractional knapsack (model paper Q15a)',
-    text: 'A tiffin box holds 1 litre (1 cup = 250 ml). Available: pasta 2 cups (600 cal), soup 1.5 cups (120 cal), salad 1 cup (50 cal), chicken 1 cup (350 cal), juice 2 cups (180 cal). Give a greedy algorithm to maximise the calories packed and compute the result.',
-    answer: ['Capacity = 1 litre = 4 cups. Greedy choice: highest calories per cup first, and take a fraction of the last item if it does not fit.', 'Calories per cup: chicken 350, pasta 300, juice 90, soup 80, salad 50.', 'Pack chicken 1 cup (350, space left 3) → pasta 2 cups (600, space left 1) → juice 1 of its 2 cups (90, space left 0).', 'Total = 350 + 600 + 90 = 1040 calories. Greedy is optimal here because items can be taken fractionally (fractional knapsack).'],
-    code: 'items = [("Pasta", 2, 600), ("Soup", 1.5, 120), ("Salad", 1, 50), ("Chicken", 1, 350), ("Juice", 2, 180)]\ncap, total = 4, 0\nfor name, qty, cal in sorted(items, key=lambda x: -x[2] / x[1]):\n    take = min(qty, cap)\n    total += cal / qty * take\n    cap -= take\n    if cap == 0:\n        break\nprint(total)' },
-  { id: 'pb19', module: 4, topicId: 'm4-random', part: 'B', marks: 5,
-    pattern: 'Randomized simulation (hats, random walk)',
-    text: 'Explain how you would simulate the hat-check problem for n = 10 people to estimate the expected number of people who get their own hat. What value do you expect?',
-    answer: ['Repeat many trials: shuffle the hats randomly (random permutation), count the positions i where hat[i] == i, and store the count.', 'The average of the counts over many trials is the estimate of the expected value.', 'Theory: each person gets their own hat with probability 1/n, so by linearity the expected number is n × 1/n = 1 – for any n. The simulation gives a value very close to 1.'],
-    code: 'import random\nrandom.seed(3)\ntrials, n, total = 20000, 10, 0\nfor _ in range(trials):\n    hats = list(range(n))\n    random.shuffle(hats)\n    total += sum(hats[i] == i for i in range(n))\nprint(total / trials)   # about 1' },
-]
+public class Main {
+    public static void main(String[] args) {
+        Box b1 = new Box(5);
+        Box b2 = b1;
+        b2.w = 20;
+        b1 = new Box(7);
+        System.out.println(b1.w + " " + b2.w);
+    }
+}`, options: ['7 20', '20 20', '7 7', '5 20'], answer: 0, explain: 'b2 = b1 shares the first box, which b2 changes to 20. Then b1 is pointed at a new Box(7); b2 still refers to the first box.' },
+  { id: 'q18', m: 1, topic: 'classes-objects', kind: 'mcq', q: 'Class A has only the constructor A(int x). What happens with A ob = new A(); ?', options: ['Works: Java adds a default constructor', 'Compile error: no matching constructor', 'Runtime exception', 'ob becomes null'], answer: 1, explain: 'Java supplies a default constructor only when a class declares none. Here A(int) exists, so new A() does not compile.' },
+  { id: 'q19', m: 1, topic: 'classes-objects', kind: 'output', q: 'What does this print?', code: `class P {
+    int x = 1;
+    P(int x) { x = x + 10; }
+}
+public class Main {
+    public static void main(String[] args) {
+        P p = new P(5);
+        System.out.println(p.x);
+    }
+}`, options: ['1', '5', '15', '11'], answer: 0, explain: 'Inside the constructor, x refers to the parameter, not the field. Without this.x the field keeps its value 1.' },
+  { id: 'q20', m: 1, topic: 'classes-objects', kind: 'mcq', q: 'A member with no access modifier is visible to…', options: ['Only its own class', 'Classes in the same package', 'Subclasses in any package', 'Every class'], answer: 1, explain: 'Default (package-private) access allows any class in the same package.' },
+  // ---- Module 2
+  { id: 'q21', m: 2, topic: 'overloading', kind: 'output', q: 'Which version is called?', code: `public class Main {
+    static void show(int a) { System.out.println("int"); }
+    static void show(double a) { System.out.println("double"); }
+    static void show(long a) { System.out.println("long"); }
+    public static void main(String[] args) {
+        show('A');
+        show(5L);
+        show(2.5f);
+    }
+}`, options: ['int\nlong\ndouble', 'char\nlong\nfloat', 'double\nlong\ndouble', 'int\nint\ndouble'], answer: 0, explain: "A char widens to int first; 5L is long; a float widens to double." },
+  { id: 'q22', m: 2, topic: 'overloading', kind: 'output', q: 'What does this print?', code: `class Num {
+    int v;
+}
+public class Main {
+    static void change(int a, Num n) {
+        a = 50;
+        n.v = 50;
+    }
+    public static void main(String[] args) {
+        int a = 1;
+        Num n = new Num();
+        n.v = 1;
+        change(a, n);
+        System.out.println(a + " " + n.v);
+    }
+}`, options: ['1 1', '50 50', '1 50', '50 1'], answer: 2, explain: 'The int is passed by value (a copy). The object reference is copied too, but both copies point to the same Num object, so n.v changes.' },
+  { id: 'q23', m: 2, topic: 'overloading', kind: 'output', q: 'What does this print?', code: `public class Main {
+    static int f(int n) {
+        if (n <= 0) return 0;
+        return n + f(n - 2);
+    }
+    public static void main(String[] args) {
+        System.out.println(f(7));
+    }
+}`, options: ['28', '16', '15', '12'], answer: 1, explain: 'f(7) = 7 + 5 + 3 + 1 + f(−1) = 16.' },
+  { id: 'q24', m: 2, topic: 'overloading', kind: 'mcq', q: 'Method overloading is an example of…', options: ['Run-time polymorphism', 'Compile-time polymorphism', 'Encapsulation', 'Multiple inheritance'], answer: 1, explain: 'The compiler chooses the overloaded version from the argument types — static (compile-time) polymorphism.' },
+  { id: 'q25', m: 2, topic: 'static-final-inner', kind: 'output', q: 'What does this print?', code: `class C {
+    static int s = 0;
+    int i = 0;
+    C() { s++; i++; }
+}
+public class Main {
+    public static void main(String[] args) {
+        C a = new C();
+        C b = new C();
+        C c = new C();
+        System.out.println(C.s + " " + c.i);
+    }
+}`, options: ['3 3', '1 1', '3 1', '1 3'], answer: 2, explain: 's is static and shared, so it counts all three objects. i is per object and is 1 for each.' },
+  { id: 'q26', m: 2, topic: 'static-final-inner', kind: 'output', q: 'What does this print?', code: `class Demo {
+    static { System.out.print("S "); }
+    Demo() { System.out.print("C "); }
+}
+public class Main {
+    public static void main(String[] args) {
+        System.out.print("M ");
+        new Demo();
+        new Demo();
+    }
+}`, options: ['S M C C', 'M S C C', 'M S C S C', 'M C C'], answer: 1, explain: 'Demo\'s static block runs once, when Demo is first used — after "M" is printed but before the first constructor.' },
+  { id: 'q27', m: 2, topic: 'static-final-inner', kind: 'mcq', q: 'Which is NOT allowed inside a static method?', options: ['Calling another static method', 'Using a local variable', 'Using this', 'Reading a static field'], answer: 2, explain: 'A static method has no current object, so this (and super) cannot be used.' },
+  { id: 'q28', m: 2, topic: 'inheritance', kind: 'output', q: 'What does this print?', code: `class A {
+    A() { System.out.print("A"); }
+}
+class B extends A {
+    B() { System.out.print("B"); }
+}
+class C extends B {
+    C() { System.out.print("C"); }
+}
+public class Main {
+    public static void main(String[] args) {
+        new C();
+    }
+}`, options: ['C', 'CBA', 'ABC', 'AC'], answer: 2, explain: 'Each constructor first calls its superclass constructor (implicit super()), so bodies complete from the top: A, B, C.' },
+  { id: 'q29', m: 2, topic: 'inheritance', kind: 'output', q: 'What does this print?', code: `class A {
+    int i = 10;
+}
+class B extends A {
+    int i = 20;
+    void show() {
+        System.out.println(i + " " + super.i);
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        new B().show();
+    }
+}`, options: ['20 20', '10 10', '20 10', '10 20'], answer: 2, explain: 'B\'s i hides A\'s i. super.i reaches the hidden superclass field.' },
+  { id: 'q30', m: 2, topic: 'inheritance', kind: 'mcq', q: 'Which form of inheritance is NOT supported between classes in Java?', options: ['Single', 'Multilevel', 'Hierarchical', 'Multiple'], answer: 3, explain: 'A class can extend only one class; multiple inheritance is achieved through interfaces.' },
+  { id: 'q31', m: 2, topic: 'overriding', kind: 'output', q: 'What does this polymorphic call print?', code: `class Animal {
+    void sound() { System.out.println("Some sound"); }
+}
+class Dog extends Animal {
+    void sound() { System.out.println("Bark"); }
+}
+class Puppy extends Dog {
+}
+public class Main {
+    public static void main(String[] args) {
+        Animal a = new Puppy();
+        a.sound();
+    }
+}`, options: ['Some sound', 'Bark', 'Compile error', 'Nothing'], answer: 1, explain: 'The object is a Puppy. Puppy inherits Dog\'s override of sound(), so dynamic dispatch runs Dog.sound().' },
+  { id: 'q32', m: 2, topic: 'overriding', kind: 'output', q: 'What does this print?', code: `class P {
+    void m() { System.out.print("P.m "); n(); }
+    void n() { System.out.print("P.n "); }
+}
+class Q extends P {
+    void n() { System.out.print("Q.n "); }
+}
+public class Main {
+    public static void main(String[] args) {
+        P obj = new Q();
+        obj.m();
+    }
+}`, options: ['P.m P.n', 'P.m Q.n', 'Q.n', 'Compile error'], answer: 1, explain: 'm() is inherited from P, but the call n() inside it is still dispatched on the actual object (a Q), so Q.n runs.' },
+  { id: 'q33', m: 2, topic: 'overriding', kind: 'mcq', q: 'A method declared final in a superclass…', options: ['Cannot be called', 'Cannot be overloaded', 'Cannot be overridden', 'Must be static'], answer: 2, explain: 'final prevents a subclass from overriding the method.' },
+  { id: 'q34', m: 2, topic: 'overriding', kind: 'mcq', q: 'Dynamic method dispatch decides which overridden method to run based on…', options: ['The type of the reference variable', 'The type of the object at run time', 'The order of declaration', 'The access modifier'], answer: 1, explain: 'At run time Java looks at the actual object, not the declared reference type.' },
+  // ---- Module 3
+  { id: 'q35', m: 3, topic: 'packages', kind: 'mcq', q: 'Which statement must be the first line of a source file that belongs to a package?', options: ['import', 'package', 'class', 'public'], answer: 1, explain: 'The package declaration must come before imports and classes.' },
+  { id: 'q36', m: 3, topic: 'packages', kind: 'mcq', q: 'Which package is imported into every Java program automatically?', options: ['java.util', 'java.io', 'java.lang', 'java.awt'], answer: 2, explain: 'java.lang (String, Math, System, wrapper classes…) is always available.' },
+  { id: 'q37', m: 3, topic: 'packages', kind: 'mcq', q: 'A protected member of class A in package p1 is accessible from…', options: ['Only A', 'Only classes in p1', 'Classes in p1 and subclasses of A in other packages', 'Every class'], answer: 2, explain: 'protected = package access + access from subclasses anywhere.' },
+  { id: 'q38', m: 3, topic: 'interfaces', kind: 'mcq', q: 'Variables declared in an interface are implicitly…', options: ['private', 'public static final', 'protected', 'instance variables'], answer: 1, explain: 'Interface fields are constants: public, static and final.' },
+  { id: 'q39', m: 3, topic: 'interfaces', kind: 'output', q: 'What does this print?', code: `interface Greet {
+    String PREFIX = "Hi ";
+    String greet(String n);
+}
+class English implements Greet {
+    public String greet(String n) { return PREFIX + n; }
+}
+class Formal implements Greet {
+    public String greet(String n) { return "Good day, " + n; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Greet g = new English();
+        System.out.print(g.greet("Anu") + " | ");
+        g = new Formal();
+        System.out.println(g.greet("Anu"));
+    }
+}`, options: ['Hi Anu | Hi Anu', 'Hi Anu | Good day, Anu', 'Good day, Anu | Hi Anu', 'Compile error'], answer: 1, explain: 'An interface reference calls the implementation of whatever object it currently refers to.' },
+  { id: 'q40', m: 3, topic: 'interfaces', kind: 'mcq', q: 'Which is TRUE?', options: ['An interface can have constructors', 'A class can implement only one interface', 'An interface can extend multiple interfaces', 'Interface methods are private by default'], answer: 2, explain: 'interface C extends A, B { } is legal. Interfaces have no constructors and their methods are public.' },
+  { id: 'q41', m: 3, topic: 'exceptions', kind: 'output', q: 'What does this print?', code: prog('try {\n    int[] a = new int[2];\n    a[2] = 5;\n    System.out.print("A ");\n} catch (ArithmeticException e) {\n    System.out.print("B ");\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.print("C ");\n} finally {\n    System.out.print("D ");\n}\nSystem.out.println("E");'), options: ['A D E', 'C D E', 'B C D E', 'C E'], answer: 1, explain: 'a[2] throws ArrayIndexOutOfBoundsException (A is skipped), the second catch prints C, finally prints D, then E.' },
+  { id: 'q42', m: 3, topic: 'exceptions', kind: 'output', q: 'What does this print?', code: `public class Main {
+    static int test() {
+        try {
+            return 1;
+        } finally {
+            System.out.print("finally ");
+        }
+    }
+    public static void main(String[] args) {
+        System.out.println(test());
+    }
+}`, options: ['1', 'finally 1', '1 finally', 'Compile error'], answer: 1, explain: 'The finally block runs before the method actually returns, so "finally " is printed before main prints 1.' },
+  { id: 'q43', m: 3, topic: 'exceptions', kind: 'mcq', q: 'Which of these is a checked exception?', options: ['ArithmeticException', 'NullPointerException', 'IOException', 'NumberFormatException'], answer: 2, explain: 'IOException extends Exception but not RuntimeException, so the compiler checks it.' },
+  { id: 'q44', m: 3, topic: 'exceptions', kind: 'output', q: 'What does this print?', code: `class LowBalance extends Exception {
+    LowBalance(String m) { super(m); }
+}
+public class Main {
+    static void withdraw(int bal, int amt) throws LowBalance {
+        if (amt > bal) throw new LowBalance("Need " + (amt - bal) + " more");
+        System.out.println("Done");
+    }
+    public static void main(String[] args) {
+        try {
+            withdraw(500, 200);
+            withdraw(500, 800);
+        } catch (LowBalance e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}`, options: ['Done\nNeed 300 more', 'Need 300 more', 'Done', 'Done\nLowBalance'], answer: 0, explain: 'The first call succeeds and prints Done; the second throws, and getMessage() returns the text passed to super.' },
+  { id: 'q45', m: 3, topic: 'exceptions', kind: 'mcq', q: 'What is the difference between throw and throws?', options: ['No difference', 'throw raises an exception; throws declares exceptions in a method header', 'throws raises an exception; throw declares it', 'throw is used only for checked exceptions'], answer: 1, explain: '`throw new X()` actually throws; `void m() throws X` only declares.' },
+  { id: 'q46', m: 3, topic: 'patterns', kind: 'mcq', q: 'Which is essential for a Singleton class?', options: ['A public constructor', 'A private constructor and a static method that returns the single instance', 'Extending an abstract class', 'Implementing Cloneable'], answer: 1, explain: 'The private constructor blocks new from outside; getInstance() hands out the one object.' },
+  { id: 'q47', m: 3, topic: 'patterns', kind: 'mcq', q: 'The Adapter pattern is used to…', options: ['Create only one object', 'Make incompatible interfaces work together', 'Notify many observers', 'Build complex objects step by step'], answer: 1, explain: 'An adapter wraps an existing class and exposes the interface the client expects.' },
+  // ---- Module 4
+  { id: 'q48', m: 4, topic: 'solid', kind: 'mcq', q: '"A class should have only one reason to change" is the…', options: ['Open/Closed Principle', 'Single Responsibility Principle', 'Liskov Substitution Principle', 'Dependency Inversion Principle'], answer: 1, explain: 'That is the definition of SRP.' },
+  { id: 'q49', m: 4, topic: 'solid', kind: 'mcq', q: 'Adding a new Shape class without editing AreaCalculator follows…', options: ['Interface Segregation', 'Open/Closed', 'Single Responsibility', 'Liskov Substitution'], answer: 1, explain: 'The calculator is closed for modification but open for extension through new Shape implementations.' },
+  { id: 'q50', m: 4, topic: 'swing', kind: 'mcq', q: 'Which statement about Swing is FALSE?', options: ['Swing components are lightweight', 'Swing supports pluggable look and feel', 'Swing components use native OS peers', 'Swing is in javax.swing'], answer: 2, explain: 'Native peers are an AWT feature; Swing components are drawn in pure Java.' },
+  { id: 'q51', m: 4, topic: 'swing', kind: 'mcq', q: 'What is the default layout manager of a JFrame\'s content pane?', options: ['FlowLayout', 'GridLayout', 'BorderLayout', 'CardLayout'], answer: 2, explain: 'JFrame uses BorderLayout; JPanel uses FlowLayout.' },
+  { id: 'q52', m: 4, topic: 'swing', kind: 'mcq', q: 'In MVC, which part stores the data/state?', options: ['Model', 'View', 'Controller', 'Delegate'], answer: 0, explain: 'The Model holds state; the View displays it; the Controller handles input.' },
+  { id: 'q53', m: 4, topic: 'swing', kind: 'mcq', q: 'new GridLayout(2, 3) arranges components in…', options: ['2 columns and 3 rows', '2 rows and 3 columns', 'A single row', 'Five regions'], answer: 1, explain: 'GridLayout(rows, cols): 2 rows × 3 columns of equal cells.' },
+  { id: 'q54', m: 4, topic: 'events', kind: 'mcq', q: 'Which method must a class implement to handle button clicks via ActionListener?', options: ['itemStateChanged', 'actionPerformed', 'mouseClicked', 'windowClosing'], answer: 1, explain: 'ActionListener declares a single method: actionPerformed(ActionEvent e).' },
+  { id: 'q55', m: 4, topic: 'events', kind: 'mcq', q: 'In the delegation event model, a listener receives events only if it…', options: ['Extends the source class', 'Is registered with the source and implements the listener interface', 'Is declared static', 'Is in the same package'], answer: 1, explain: 'Registration (addXxxListener) plus implementing the interface are both required.' },
+  { id: 'q56', m: 4, topic: 'events', kind: 'mcq', q: 'What is the advantage of WindowAdapter over WindowListener?', options: ['It is faster', 'You override only the methods you need', 'It handles mouse events too', 'It does not need registration'], answer: 1, explain: 'Adapters provide empty implementations of every interface method.' },
+  { id: 'q57', m: 4, topic: 'jdbc', kind: 'mcq', q: 'Which method runs a SELECT and returns rows?', options: ['executeUpdate()', 'executeQuery()', 'execute()', 'getConnection()'], answer: 1, explain: 'executeQuery returns a ResultSet; executeUpdate returns an int row count.' },
+  { id: 'q58', m: 4, topic: 'jdbc', kind: 'mcq', q: 'Which JDBC driver type is written entirely in Java and talks to the database directly?', options: ['Type 1', 'Type 2', 'Type 3', 'Type 4'], answer: 3, explain: 'Type 4 (thin) drivers convert JDBC calls straight into the database protocol.' },
+  { id: 'q59', m: 4, topic: 'jdbc', kind: 'mcq', q: 'Correct order of JDBC steps?', options: ['Statement → Connection → Driver → ResultSet', 'Load driver → Connection → Statement → execute → ResultSet → close', 'Connection → Load driver → ResultSet → Statement', 'ResultSet → Statement → Connection'], answer: 1, explain: 'Load/register the driver, connect, create a statement, execute, process results, close.' },
+  { id: 'q60', m: 4, topic: 'jdbc', kind: 'mcq', q: 'Why is PreparedStatement safer than building SQL with string concatenation?', options: ['It encrypts the database', 'Parameters are bound separately, preventing SQL injection', 'It never throws SQLException', 'It does not need a connection'], answer: 1, explain: '? placeholders keep user input as data, never as SQL code.' },
+];
